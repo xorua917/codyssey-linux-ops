@@ -1,0 +1,17 @@
+$ guest: sha256sum (scripts used by cron and manual checks)
+1a7fc01132a278365efd5f6f6f63643963169fe062bcf93425335881c699332b  /home/agent-admin/agent-app/bin/monitor.sh
+12b3137808758d86f3d08a085e83cd19d2c96fd135813ee6a8a7cec1d2822972  /home/agent-admin/agent-app/bin/summary.sh
+$ guest: agent-admin crontab -l
+* * * * * /home/agent-admin/agent-app/bin/monitor.sh
+12 0 * * * /home/agent-admin/agent-app/bin/monitor.sh --maintain
+$ guest: agent-admin monitor.sh
+[HEALTH CHECK]
+process agent-app-linux-x86 [OK] PID:6404
+tcp/15034 LISTEN [OK]
+firewall active
+[RESOURCE MONITORING] CPU:65.7% MEM:46.5% DISK_USED:20%
+[WARNING] CPU threshold exceeded (65.7% > 20%)
+[WARNING] MEM threshold exceeded (46.5% > 10%)
+$ guest: sshd -T (selected settings)
+port 20022
+permitrootlogin no
