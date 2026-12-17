@@ -1,0 +1,22 @@
+Retention completed
+$ ls -l monitor.log*
+-rw-r----- 1 agent-admin agent-admin       65 Dec 17 12:50 monitor.log
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:49 monitor.log.20261217T124955420835204
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:49 monitor.log.20261217T124957727546841
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:49 monitor.log.20261217T125000297947228
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125002421166261
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125005174546662
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125007607417298
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125009815920271
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125012403649546
+-rw-r----- 1 agent-admin agent-admin 10485760 Dec 17 12:50 monitor.log.20261217T125014605514399
+current + rotated files = 10
+Retention completed
+8-day-old closed file archived: archive/monitor.log.20261217T124955420835204.gz
+Retention completed
+31-day-old gzip removed
+summary fixture (2 valid lines; 1 unrelated line)
+metric samples mean_pct max_pct min_pct
+CPU 2 3.00 5.0 1.0
+MEM 2 5.00 8.0 2.0
+DISK 2 6.00 9.0 3.0

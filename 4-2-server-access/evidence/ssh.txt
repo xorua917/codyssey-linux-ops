@@ -1,0 +1,6 @@
+$ ssh (labops, new guest TCP 20022) whoami; read server port from SSH_CONNECTION
+labops
+guest server port: 20022
+$ ssh (root, same lab identity, BatchMode=yes) true
+root@127.0.0.1: Permission denied (publickey,password).
+exit=255

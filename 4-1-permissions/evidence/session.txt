@@ -1,0 +1,247 @@
+
+=== HOST ===
+
+$ whoami; uname -srmo; . /etc/os-release && echo "$PRETTY_NAME"; nproc; findmnt -n -o FSTYPE /
+labops
+Linux 6.12.122+deb13-amd64 x86_64 GNU/Linux
+Debian GNU/Linux 13 (trixie)
+1
+ext4
+[exit 0]
+
+=== USERS ===
+
+$ sudo groupadd devteam && sudo useradd -m -U -s /bin/bash -G devteam devuser && sudo useradd -m -U -s /bin/bash guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+$ id labops; id devuser; id guestuser; sudo -u devuser whoami; sudo -u guestuser whoami
+uid=1000(labops) gid=1000(labops) groups=1000(labops)
+uid=1001(devuser) gid=1002(devuser) groups=1002(devuser),1001(devteam)
+uid=1002(guestuser) gid=1003(guestuser) groups=1003(guestuser)
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+guestuser
+[exit 0]
+
+$ sudo mkdir /srv/practice && sudo chown labops:labops /srv/practice && chmod 755 /srv/practice
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+=== UNLINK ===
+
+$ cd /srv/practice && touch memo.txt && chmod 444 memo.txt && stat -c "%a %U %n" . memo.txt && rm -f memo.txt && test ! -e memo.txt && echo "memo.txt absent"
+755 labops .
+444 labops memo.txt
+memo.txt absent
+[exit 0]
+
+$ cd /srv/practice && touch memo.txt && chmod 444 memo.txt && chmod 555 . && stat -c "%a %U %n" . memo.txt
+555 labops .
+444 labops memo.txt
+[exit 0]
+
+$ rm -f /srv/practice/memo.txt
+rm: cannot remove '/srv/practice/memo.txt': Permission denied
+[exit 1]
+
+$ test -f /srv/practice/memo.txt && echo "memo.txt present"; chmod 755 /srv/practice && stat -c "%a %n" /srv/practice
+memo.txt present
+755 /srv/practice
+[exit 0]
+
+=== GROUP ===
+
+$ sudo install -d -o root -g devteam -m 2770 /srv/practice/shared; stat -c "%A %a %U:%G %n" /srv/practice/shared
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+drwxrws--- 2770 root:devteam /srv/practice/shared
+[exit 0]
+
+$ sudo -u devuser sh -c "echo team-note > /srv/practice/shared/note.txt && cat /srv/practice/shared/note.txt"
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+team-note
+[exit 0]
+
+$ sudo -u guestuser cat /srv/practice/shared/note.txt
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+cat: /srv/practice/shared/note.txt: Permission denied
+[exit 1]
+
+$ sudo -u guestuser touch /srv/practice/shared/guest.txt
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+touch: cannot touch '/srv/practice/shared/guest.txt': Permission denied
+[exit 1]
+
+$ sudo -u devuser ls -l /srv/practice/shared
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+total 4
+-rw-rw-r-- 1 devuser devteam 10 Dec 17 12:44 note.txt
+[exit 0]
+
+=== READ ===
+
+$ cd /srv/practice && printf "recovered note\n" > read.txt && chmod 200 read.txt && id && stat -c "%A %a %U:%G %n" read.txt
+uid=1000(labops) gid=1000(labops) groups=1000(labops)
+--w------- 200 labops:labops read.txt
+[exit 0]
+
+$ cat /srv/practice/read.txt
+cat: /srv/practice/read.txt: Permission denied
+[exit 1]
+
+$ chmod u+r /srv/practice/read.txt && cat /srv/practice/read.txt
+recovered note
+[exit 0]
+
+=== EXEC ===
+
+$ cd /srv/practice && printf "#!/bin/sh\nwhoami\n" > run.sh && chmod 700 run.sh && ./run.sh && chmod u-x run.sh && stat -c "%A %a %U:%G %n" run.sh
+labops
+-rw------- 600 labops:labops run.sh
+[exit 0]
+
+$ /srv/practice/run.sh
+bash: line 1: /srv/practice/run.sh: Permission denied
+[exit 126]
+
+$ chmod u+x /srv/practice/run.sh && /srv/practice/run.sh
+labops
+[exit 0]
+
+=== TRAVERSE ===
+
+$ cd /srv/practice && mkdir room && chmod 600 room && namei -l /srv/practice/room && stat -c "%a %n" room
+f: /srv/practice/room
+drwxr-xr-x root   root   /
+drwxr-xr-x root   root   srv
+drwxr-xr-x labops labops practice
+drw------- labops labops room
+600 room
+[exit 0]
+
+$ cd /srv/practice/room
+bash: line 1: cd: /srv/practice/room: Permission denied
+[exit 1]
+
+$ chmod u+x /srv/practice/room && cd /srv/practice/room && pwd
+/srv/practice/room
+[exit 0]
+
+=== PROCESS ===
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+
+$ ps -o user:20,pid,comm -p 514,518
+USER                   PID COMMAND
+labops                 514 sleep
+root                   518 sleep
+[exit 0]
+
+$ kill 518
+bash: line 1: kill: (518) - Operation not permitted
+[exit 1]
+
+$ kill 514 && sudo kill 518
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+=== MATRIX ===
+
+[labops @ /srv/practice]
+$ ls -1 /srv/practice as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+memo.txt
+read.txt
+room
+run.sh
+shared
+[exit 0]
+$ touch /srv/practice/probe-labops as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+$ cd /srv/practice && pwd as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+/srv/practice
+[exit 0]
+
+[labops @ /srv/practice/shared]
+$ ls -1 /srv/practice/shared as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+ls: cannot open directory '/srv/practice/shared': Permission denied
+[exit 2]
+$ touch /srv/practice/shared/probe-labops as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+touch: cannot touch '/srv/practice/shared/probe-labops': Permission denied
+[exit 1]
+$ cd /srv/practice/shared && pwd as labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+bash: line 1: cd: /srv/practice/shared: Permission denied
+[exit 1]
+
+[devuser @ /srv/practice]
+$ ls -1 /srv/practice as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+memo.txt
+probe-labops
+read.txt
+room
+run.sh
+shared
+[exit 0]
+$ touch /srv/practice/probe-devuser as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+touch: cannot touch '/srv/practice/probe-devuser': Permission denied
+[exit 1]
+$ cd /srv/practice && pwd as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+/srv/practice
+[exit 0]
+
+[devuser @ /srv/practice/shared]
+$ ls -1 /srv/practice/shared as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+note.txt
+[exit 0]
+$ touch /srv/practice/shared/probe-devuser as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+$ cd /srv/practice/shared && pwd as devuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+/srv/practice/shared
+[exit 0]
+
+[guestuser @ /srv/practice]
+$ ls -1 /srv/practice as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+memo.txt
+probe-labops
+read.txt
+room
+run.sh
+shared
+[exit 0]
+$ touch /srv/practice/probe-guestuser as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+touch: cannot touch '/srv/practice/probe-guestuser': Permission denied
+[exit 1]
+$ cd /srv/practice && pwd as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+/srv/practice
+[exit 0]
+
+[guestuser @ /srv/practice/shared]
+$ ls -1 /srv/practice/shared as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+ls: cannot open directory '/srv/practice/shared': Permission denied
+[exit 2]
+$ touch /srv/practice/shared/probe-guestuser as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+touch: cannot touch '/srv/practice/shared/probe-guestuser': Permission denied
+[exit 1]
+$ cd /srv/practice/shared && pwd as guestuser
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+bash: line 1: cd: /srv/practice/shared: Permission denied
+[exit 1]

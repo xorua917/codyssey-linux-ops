@@ -1,0 +1,153 @@
+
+=== PRECHECK ===
+
+$ whoami; sudo /usr/sbin/sshd -T | grep -E "^(port|permitrootlogin) "; sudo ufw status; sudo ss -H -lntp sport = :22
+labops
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+port 22
+permitrootlogin without-password
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Status: inactive
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+LISTEN 0      128    0.0.0.0:22 0.0.0.0:* users:(("sshd",pid=382,fd=6))
+LISTEN 0      128       [::]:22    [::]:* users:(("sshd",pid=382,fd=7))
+[exit 0]
+
+$ sudo cp -p /etc/ssh/sshd_config /etc/ssh/sshd_config.lab-before && sudo test ! -e /etc/ssh/sshd_config.d/20-station-lab.conf
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+=== FIREWALL ===
+
+$ sudo ufw default deny incoming && sudo ufw default allow outgoing && sudo ufw allow 20022/tcp && sudo ufw allow 15034/tcp && sudo ufw --force enable && sudo ufw status verbose
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Default incoming policy changed to 'deny'
+(be sure to update your rules accordingly)
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Default outgoing policy changed to 'allow'
+(be sure to update your rules accordingly)
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Rules updated
+Rules updated (v6)
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Rules updated
+Rules updated (v6)
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Firewall is active and enabled on system startup
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+20022/tcp                  ALLOW IN    Anywhere
+15034/tcp                  ALLOW IN    Anywhere
+20022/tcp (v6)             ALLOW IN    Anywhere (v6)
+15034/tcp (v6)             ALLOW IN    Anywhere (v6)
+
+[exit 0]
+
+=== SSH ===
+
+$ printf "Port 20022\nPermitRootLogin no\n" | sudo tee /etc/ssh/sshd_config.d/20-station-lab.conf && sudo /usr/sbin/sshd -t && sudo kill -HUP "$(cat /run/sshd.pid)"
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Port 20022
+PermitRootLogin no
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+$ sudo /usr/sbin/sshd -T | grep -E "^(port|permitrootlogin) "; sudo ss -H -lntp sport = :20022
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+port 20022
+permitrootlogin no
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+LISTEN 0      128    0.0.0.0:20022 0.0.0.0:* users:(("sshd",pid=382,fd=6))
+LISTEN 0      128       [::]:20022    [::]:* users:(("sshd",pid=382,fd=7))
+[exit 0]
+
+=== ROLES ===
+
+$ sudo groupadd agent-common && sudo groupadd agent-core && sudo useradd -m -U -s /bin/bash -G agent-common,agent-core agent-admin && sudo useradd -m -U -s /bin/bash -G agent-common,agent-core agent-dev && sudo useradd -m -U -s /bin/bash -G agent-common agent-test
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+$ id agent-admin; id agent-dev; id agent-test; id labops
+uid=1003(agent-admin) gid=1006(agent-admin) groups=1006(agent-admin),1004(agent-common),1005(agent-core)
+uid=1004(agent-dev) gid=1007(agent-dev) groups=1007(agent-dev),1004(agent-common),1005(agent-core)
+uid=1005(agent-test) gid=1008(agent-test) groups=1008(agent-test),1004(agent-common)
+uid=1000(labops) gid=1000(labops) groups=1000(labops)
+[exit 0]
+
+$ echo "agent-admin ALL=(root) NOPASSWD: /usr/sbin/ufw status" | sudo tee /etc/sudoers.d/agent-firewall && sudo chmod 0440 /etc/sudoers.d/agent-firewall && sudo visudo -cf /etc/sudoers && sudo -u agent-admin sudo -n /usr/sbin/ufw status
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+agent-admin ALL=(root) NOPASSWD: /usr/sbin/ufw status
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+/etc/sudoers: parsed OK
+/etc/sudoers.d/README: parsed OK
+/etc/sudoers.d/agent-firewall: parsed OK
+/etc/sudoers.d/labops: parsed OK
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+Status: active
+
+To                         Action      From
+--                         ------      ----
+20022/tcp                  ALLOW       Anywhere
+15034/tcp                  ALLOW       Anywhere
+20022/tcp (v6)             ALLOW       Anywhere (v6)
+15034/tcp (v6)             ALLOW       Anywhere (v6)
+
+[exit 0]
+
+$ sudo -u agent-admin sudo -n /usr/sbin/ufw status verbose
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: a password is required
+[exit 1]
+
+=== PATHS ===
+
+$ sudo chmod 0711 /home/agent-admin && sudo install -d -m 0755 -o agent-admin -g agent-core /home/agent-admin/agent-app
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+$ sudo install -d -m 2770 -o agent-admin -g agent-common "$U" && sudo install -d -m 2770 -o agent-admin -g agent-core "$K" "$L"
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+[exit 0]
+
+$ sudo setfacl -m u:agent-test:rx,d:u::rwx,d:u:agent-test:rx,d:g::rwx,d:m::rwx,d:o::--- "$U"; getfacl -p "$U"
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+# file: /home/agent-admin/agent-app/upload_files
+# owner: agent-admin
+# group: agent-common
+# flags: -s-
+user::rwx
+user:agent-test:r-x
+group::rwx
+mask::rwx
+other::---
+default:user::rwx
+default:user:agent-test:r-x
+default:group::rwx
+default:mask::rwx
+default:other::---
+
+[exit 0]
+
+$ sudo -u agent-dev sh -c "echo public-fixture > $U/team-note" && sudo -u agent-test cat "$U/team-note" && getfacl -p "$U/team-note"
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+sudo: unable to resolve host station-lab: Temporary failure in name resolution
+public-fixture
+getfacl: /home/agent-admin/agent-app/upload_files/team-note: Permission denied
+[exit 1]

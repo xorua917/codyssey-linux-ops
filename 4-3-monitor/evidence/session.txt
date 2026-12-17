@@ -1,0 +1,131 @@
+
+=== INSTALL ===
+
+$ sudo install -d -o agent-dev -g agent-core -m 0750 "$H/bin" && sudo install -m 0750 -o agent-dev -g agent-core /tmp/mission-kit/{monitor,summary}.sh "$H/bin/" && sudo -u agent-admin stat -c "%a %U:%G %n" "$H/bin" "$M"
+750 agent-dev:agent-core /home/agent-admin/agent-app/bin
+750 agent-dev:agent-core /home/agent-admin/agent-app/bin/monitor.sh
+[exit 0]
+
+$ sudo -u agent-admin bash -n "$M"; ps -o user,pid,comm -C cron
+USER       PID COMMAND
+root       384 cron
+[exit 0]
+
+=== NORMAL ===
+
+$ sudo -u agent-admin "$M"
+[HEALTH CHECK]
+process agent-app-linux-x86 [OK] PID:1008
+tcp/15034 LISTEN [OK]
+firewall active
+[RESOURCE MONITORING] CPU:37.5% MEM:35.3% DISK_USED:20%
+[WARNING] CPU threshold exceeded (37.5% > 20%)
+[WARNING] MEM threshold exceeded (35.3% > 10%)
+[exit 0]
+
+=== STOP ===
+
+$ bash /tmp/mission-kit/stop-normal.sh
+[exit 0]
+
+$ sudo -u agent-admin wc -l "$L/monitor.log"
+1 /var/log/agent-app/monitor.log
+[exit 0]
+
+$ sudo -u agent-admin "$M"
+[HEALTH CHECK]
+[WARNING] process agent-app-linux-x86 absent
+[WARNING] port 15034 is not listening
+[exit 1]
+
+$ sudo -u agent-admin wc -l "$L/monitor.log"; sudo -u agent-admin tail -2 "$L/monitor-warn.log"
+1 /var/log/agent-app/monitor.log
+[2026-12-17 12:47:50] [WARNING] process agent-app-linux-x86 absent
+[2026-12-17 12:47:50] [WARNING] port 15034 is not listening
+[exit 0]
+
+$ bash /tmp/mission-kit/start-normal.sh
+[exit 0]
+
+=== FIREWALL ===
+
+$ sudo ufw --force disable && sudo -u agent-admin "$M"
+Firewall stopped and disabled on system startup
+[HEALTH CHECK]
+process agent-app-linux-x86 [OK] PID:1320
+tcp/15034 LISTEN [OK]
+[WARNING] firewall inactive
+[RESOURCE MONITORING] CPU:35.5% MEM:31.7% DISK_USED:20%
+[WARNING] CPU threshold exceeded (35.5% > 20%)
+[WARNING] MEM threshold exceeded (31.7% > 10%)
+[exit 0]
+
+$ sudo ufw --force enable && sudo -u agent-admin sudo -n /usr/sbin/ufw status
+Firewall is active and enabled on system startup
+Status: active
+
+To                         Action      From
+--                         ------      ----
+20022/tcp                  ALLOW       Anywhere
+15034/tcp                  ALLOW       Anywhere
+20022/tcp (v6)             ALLOW       Anywhere (v6)
+15034/tcp (v6)             ALLOW       Anywhere (v6)
+
+[exit 0]
+
+=== CPU ===
+
+$ nproc
+1
+[exit 0]
+$ timeout 7s sha256sum /dev/zero (single guest vCPU, output discarded)
+
+$ sudo -u agent-admin "$M"
+[HEALTH CHECK]
+process agent-app-linux-x86 [OK] PID:1320
+tcp/15034 LISTEN [OK]
+firewall active
+[RESOURCE MONITORING] CPU:100.0% MEM:39.5% DISK_USED:20%
+[WARNING] CPU threshold exceeded (100.0% > 20%)
+[WARNING] MEM threshold exceeded (39.5% > 10%)
+[exit 0]
+
+$ sudo -u agent-admin tail -5 "$L/monitor-warn.log"; sudo -u agent-admin tail -4 "$L/monitor.log"
+[2026-12-17 12:47:56] [WARNING] firewall inactive
+[2026-12-17 12:47:57] [WARNING] CPU threshold exceeded (35.5% > 20%)
+[2026-12-17 12:47:57] [WARNING] MEM threshold exceeded (31.7% > 10%)
+[2026-12-17 12:48:07] [WARNING] CPU threshold exceeded (100.0% > 20%)
+[2026-12-17 12:48:07] [WARNING] MEM threshold exceeded (39.5% > 10%)
+[2026-12-17 12:47:49] PID:1008 CPU:37.5% MEM:35.3% DISK_USED:20%
+[2026-12-17 12:47:57] PID:1320 CPU:35.5% MEM:31.7% DISK_USED:20%
+[2026-12-17 12:48:07] PID:1320 CPU:100.0% MEM:39.5% DISK_USED:20%
+[exit 0]
+
+=== CRON ===
+
+$ printf "* * * * * %s/bin/monitor.sh\n12 0 * * * %s/bin/monitor.sh --maintain\n" "$H" "$H" | sudo -u agent-admin crontab - && sudo -u agent-admin crontab -l
+* * * * * /home/agent-admin/agent-app/bin/monitor.sh
+12 0 * * * /home/agent-admin/agent-app/bin/monitor.sh --maintain
+[exit 0]
+
+$ date -u; sudo -u agent-admin wc -l "$L/monitor.log"
+Thu Dec 17 12:48:11 UTC 2026
+3 /var/log/agent-app/monitor.log
+[exit 0]
+
+$ date -u; sudo -u agent-admin wc -l "$L/monitor.log"; sudo -u agent-admin tail -3 "$L/monitor.log"
+Thu Dec 17 12:49:29 UTC 2026
+4 /var/log/agent-app/monitor.log
+[2026-12-17 12:47:57] PID:1320 CPU:35.5% MEM:31.7% DISK_USED:20%
+[2026-12-17 12:48:07] PID:1320 CPU:100.0% MEM:39.5% DISK_USED:20%
+[2026-12-17 12:49:04] PID:1320 CPU:72.6% MEM:52.8% DISK_USED:20%
+[exit 0]
+
+=== SUMMARY ===
+
+$ sudo -u agent-admin "$H/bin/summary.sh"
+metric samples mean_pct max_pct min_pct
+CPU 4 61.40 100.0 35.5
+MEM 4 39.83 52.8 31.7
+DISK 4 20.00 20.0 20.0
+[exit 0]
